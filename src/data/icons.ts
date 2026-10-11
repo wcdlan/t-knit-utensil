@@ -48,6 +48,12 @@ export const icons = {
 	raid: 'mdi:harddisk-plus',
 	harddisk: 'mdi:harddisk',
 	shieldCheck: 'mdi:shield-check-outline',
+	// 常用命令
+	terminal: 'mdi:console-line',
+	git: 'mdi:git',
+	maven: 'mdi:cube-outline',
+	jdk: 'mdi:language-java',
+	npm: 'mdi:npm',
 	// 导航
 	home: 'mdi:home-outline',
 	cog: 'mdi:cog-outline',
@@ -78,6 +84,7 @@ export const icons = {
 	route: 'mdi:routes',
 	// 操作
 	check: 'mdi:check',
+	copy: 'mdi:content-copy',
 	close: 'mdi:close',
 	info: 'mdi:information-outline',
 	alert: 'mdi:alert-outline',

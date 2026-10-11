@@ -55,16 +55,19 @@ src/
 │   ├── virtio.ts        # VirtioVersion, VirtioFile — VirtIO 下载
 │   ├── dns.ts           # DNS 解析 / PTR 反查 / PING 探测相关类型
 │   ├── trace.ts         # 路由追踪（跃点、探测、结果）相关类型
+│   ├── command.ts       # CommandItem / CommandCategory / CommandSet — 常用命令速查
 │   └── system.ts        # SystemInfo, SshKeygenStatus — 部署机器信息 / ssh 状态
 ├── data/                # 纯静态数据（常量注册表）
 │   ├── tools.ts         # 工具定义（ToolGroup[]，getToolById），从 types 重导出类型
 │   ├── licenses.ts      # 开源许可证资料库（LICENSES，许可证选择器数据源）
 │   ├── dns.ts           # 公共 DNS 服务器预设 + 网络解析子工具页签元数据
 │   ├── trace.ts         # 路由追踪示例目标与配置选项
+│   ├── command/         # 常用命令数据集（git.ts / maven.ts / jdk.ts / npm.ts，均为 CommandSet）
 │   └── icons.ts         # 图标名注册表（Iconify mdi: 前缀），导出 icons 对象 + IconKey 类型
 ├── composable/          # 组合式函数（可复用的响应式逻辑）
 │   ├── auth.ts          # useAuth() — 登录/登出，token 存 localStorage
 │   ├── siteConfig.ts    # 响应式配置 store + loadConfig/saveConfig，从 types 重导出类型
+│   ├── command.ts       # useCommandSearch(set) — 命令速查的关键词/分类/常用筛选与分组展开
 │   └── useFaker.ts      # useFaker() — 多语言 faker 实例管理
 ├── utils/               # 普通静态函数
 │   ├── clipboard.ts     # copyToClipboard(text, successText?) — 复制 + 成功提示
@@ -77,6 +80,7 @@ src/
 │   ├── port.ts          # 随机端口 / 区间判定 / 常用服务端口检索（纯函数）
 │   ├── dns.ts           # DNS 解析、系统 DNS 状态与 PING 探测请求封装（调用 /api/dns/* 接口）
 │   ├── trace.ts         # 路由追踪请求封装、延迟与路径文本格式化
+│   ├── command.ts       # 命令检索过滤与统计纯函数（filterCommandCategories/countCommands 等）
 │   └── fakerLocales.ts  # Faker 语言区域注册表 + getFaker() 异步加载
 ├── component/           # 通用 UI 组件（多个 view 可能用到）
 │   └── common/TkuIcon.vue # Iconify 图标封装（:name 传 icons 里的图标名）
@@ -92,6 +96,7 @@ src/
 │       ├── text/        # regex/ diff/ word-count/
 │       ├── network/     # ipv4/ ipv6/ subnet-calc/ random-port/ dns-lookup/ traceroute/ + common/(InfoRow/TagRow)
 │       ├── ai/          # ai-api-tester/
+│       ├── command/     # command/common/（四个命令速查工具共用的检索栏/分类面板/命令卡片/说明面板/命令变量面板）
 │       ├── common/      # license-selector/
 │       └── virtualization/ # virtio-download/
 │
@@ -119,6 +124,7 @@ src/
 │       ├── text/        # RegexView, DiffView, WordCountView
 │       ├── network/     # Ipv4View, Ipv6View, SubnetCalcView, RandomPortView, DnsLookupView, TracerouteView
 │       ├── ai/          # AiApiTesterView
+│       ├── command/     # GitCommandsView, MavenCommandsView, JdkCommandsView, NpmCommandsView
 │       ├── common/      # LicenseSelectorView
 │       └── virtualization/ # VirtioDownloadView
 ├── router/index.ts      # Vue Router 配置（含 /tool 嵌套子路由）+ beforeEach 守卫

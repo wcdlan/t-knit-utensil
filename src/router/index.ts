@@ -56,6 +56,10 @@ const router = createRouter({
 				{ path: 'cron', component: () => import('@/view/tool/common/CronView.vue') },
 				{ path: 'raid-calc', component: () => import('@/view/tool/common/RaidCalcView.vue') },
 				{ path: 'js-obfuscator', component: () => import('@/view/tool/common/JsObfuscatorView.vue') },
+				{ path: 'git-commands', component: () => import('@/view/tool/command/GitCommandsView.vue') },
+				{ path: 'maven-commands', component: () => import('@/view/tool/command/MavenCommandsView.vue') },
+				{ path: 'jdk-commands', component: () => import('@/view/tool/command/JdkCommandsView.vue') },
+				{ path: 'npm-commands', component: () => import('@/view/tool/command/NpmCommandsView.vue') },
 				{ path: 'virtio-download', component: () => import('@/view/tool/virtualization/VirtioDownloadView.vue') }
 			]
 		},

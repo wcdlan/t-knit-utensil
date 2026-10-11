@@ -288,6 +288,43 @@ export const toolGroups: ToolGroup[] = [
 		]
 	},
 	{
+		id: 'command',
+		name: '常用命令',
+		icon: icons.terminal,
+		// 该分组只有 4 个工具且说明较长：放大卡片字号并一行放 3 个（窄屏 2 个）
+		spacious: true,
+		tools: [
+			{
+				id: 'git-commands',
+				name: 'Git 命令',
+				description:
+					'按场景速查 Git 常用命令：初始化克隆、提交暂存、分支管理、远程同步、撤销回退、变基与排错，支持搜索、分类筛选与一键复制',
+				icon: icons.git
+			},
+			{
+				id: 'maven-commands',
+				name: 'Maven 命令',
+				description:
+					'按场景速查 Maven 常用命令：生命周期构建、单元测试、依赖分析、多模块 reactor、版本升级与私服发布，含 settings.xml 镜像配置',
+				icon: icons.maven
+			},
+			{
+				id: 'jdk-commands',
+				name: 'JDK 命令',
+				description:
+					'按场景速查 JDK 自带命令：javac / java / jar 编译打包、jps / jstat / jmap / jstack / jcmd 诊断监控、keytool 证书与 JVM 参数速查',
+				icon: icons.jdk
+			},
+			{
+				id: 'npm-commands',
+				name: 'npm 命令',
+				description:
+					'按场景速查 npm 常用命令：依赖安装与清理、脚本运行、版本发布、镜像与私有源配置、安全审计与冲突排错',
+				icon: icons.npm
+			}
+		]
+	},
+	{
 		id: 'virtualization',
 		name: '虚拟化工具',
 		icon: icons.flag,
