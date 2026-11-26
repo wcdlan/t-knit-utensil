@@ -99,3 +99,19 @@ export interface TreeStats {
 	/** 最大层级（根节点为 1 层） */
 	maxDepth: number;
 }
+
+/** 提供目录选择器的 Window 扩展（File System Access API，仅部分浏览器支持） */
+export type TreePickerWindow = Window & {
+	showDirectoryPicker?: () => Promise<FileSystemDirectoryHandle>;
+};
+
+/** 支持异步遍历的目录句柄（避免依赖 DOM.AsyncIterable 类型库） */
+export type TreeDirectoryHandle = FileSystemDirectoryHandle & AsyncIterable<FileSystemHandle>;
+
+/** 本地文件夹导入结果 */
+export interface TreeFolderResult {
+	/** 选中文件夹对应的根节点 */
+	root: TreeNode;
+	/** 导入过程中的提示（忽略目录、截断等） */
+	warnings: string[];
+}

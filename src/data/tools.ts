@@ -230,7 +230,7 @@ export const toolGroups: ToolGroup[] = [
 			{
 				id: 'tree',
 				name: '目录树生成器',
-				description: '可视化编辑目录结构，双向生成带注释的 tree 文本',
+				description: '可视化编辑目录结构，支持导入本地文件夹并双向生成带注释的 tree 文本',
 				icon: icons.fileTree
 			}
 		]

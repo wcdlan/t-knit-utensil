@@ -13,6 +13,10 @@
 			标记（如 <code class="font-mono text-xs text-blue-800">assets/</code>），以便与文件区分。解析同时兼容 4
 			空格缩进、box-drawing 连接符与 <code class="font-mono text-xs text-blue-800">tree</code> 命令输出。
 		</p>
+		<p class="mb-2 text-sm leading-relaxed text-slate-600">
+			支持「导入文件夹」直接读取本地目录结构：现代浏览器可完整识别空目录，其余浏览器自动降级为文件选择； 默认忽略
+			node_modules、.git 等常见目录，单次最多导入 2000 个节点，超出会截断并在右侧提示。
+		</p>
 		<p class="text-sm leading-relaxed text-slate-600">
 			左侧支持展开折叠、同级上移下移与删除；折叠状态不会写入文本，也不影响生成结果。
 		</p>

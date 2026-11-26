@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 	import { computed, ref } from 'vue';
+	import { useMessage } from 'naive-ui';
 	import { copyToClipboard } from '@/utils/clipboard';
 	import { useDebounceFn } from '@/utils/debounce';
 	import {
@@ -16,6 +17,7 @@
 		removeTreeNode,
 		walkTree
 	} from '@/utils/tree';
+	import { pickFolderTree } from '@/utils/treeFolder';
 	import { TREE_EXAMPLE_TEXT } from '@/data/tree';
 	import AboutPanel from '@/fragment/tool/text/tree/AboutPanel.vue';
 	import TreeToolbar from '@/fragment/tool/text/tree/TreeToolbar.vue';
@@ -29,6 +31,10 @@
 	const warning = ref('');
 	/** 右侧是否存在尚未解析的输入 */
 	const hasPendingParse = ref(false);
+	/** 是否正在导入本地文件夹 */
+	const importing = ref(false);
+
+	const message = useMessage();
 
 	const initial = parseTreeText(TREE_EXAMPLE_TEXT);
 	const tree = ref<TreeNode[]>(initial.nodes);
@@ -145,6 +151,24 @@
 		refreshText();
 	}
 
+	/** 选择本地文件夹并覆盖当前目录树 */
+	async function importFolder() {
+		flushPendingParse();
+		importing.value = true;
+		try {
+			const result = await pickFolderTree();
+			if (!result) return;
+			tree.value = [result.root];
+			refreshText();
+			warning.value = result.warnings.join('；');
+			message.success(`已导入 ${getTreeStats(tree.value).total} 个节点`);
+		} catch (error) {
+			message.error(error instanceof Error ? error.message : '导入文件夹失败');
+		} finally {
+			importing.value = false;
+		}
+	}
+
 	function copy() {
 		if (!treeText.value.trim()) return;
 		copyToClipboard(treeText.value);
@@ -155,13 +179,15 @@
 	<div class="space-y-4">
 		<!-- AboutPanel：工具简介与 tree 文本格式说明 -->
 		<AboutPanel />
-		<!-- TreeToolbar：根级新增、展开折叠、注释对齐、载入示例与节点统计 -->
+		<!-- TreeToolbar：根级新增、导入文件夹、展开折叠、注释对齐、载入示例与节点统计 -->
 		<TreeToolbar
 			:align-comments="alignComments"
+			:importing="importing"
 			:stats="stats"
 			@add="addRoot"
 			@collapse-all="toggleAll(false)"
 			@expand-all="toggleAll(true)"
+			@import-folder="importFolder"
 			@load-example="loadExample"
 			@update:align-comments="onAlignChange"
 		/>

@@ -7,6 +7,7 @@
 	const props = defineProps<{
 		stats: TreeStats;
 		alignComments: boolean;
+		importing: boolean;
 	}>();
 
 	const emit = defineEmits<{
@@ -15,6 +16,7 @@
 		'collapse-all': [];
 		'update:align-comments': [value: boolean];
 		'load-example': [];
+		'import-folder': [];
 	}>();
 </script>
 
@@ -32,6 +34,17 @@
 			</template>
 			新增文件
 		</n-button>
+		<n-popconfirm @positive-click="emit('import-folder')">
+			<template #trigger>
+				<n-button :loading="props.importing" secondary size="small">
+					<template #icon>
+						<TkuIcon :name="icons.folderOpen" :size="16" />
+					</template>
+					导入文件夹
+				</n-button>
+			</template>
+			导入本地文件夹将覆盖当前目录树，确定继续吗？
+		</n-popconfirm>
 		<span class="mx-1 h-5 w-px bg-slate-200"></span>
 		<n-button quaternary size="small" @click="emit('expand-all')">
 			<template #icon>
