@@ -26,9 +26,9 @@ dev server，无需单独起 Node。
 
 ## 相关文件
 
-- `docker/docker-compose.yml` — 拉取镜像编排两个容器（推荐）
+- `docker-compose.yml` — 生产部署编排，拉取镜像启动两个容器（仓库根，推荐）
 - `docker/docker-compose.build.yml` — 本地构建镜像的 compose 配置
 - `docker/Dockerfile` — API 镜像（Node + SQLite，多阶段构建）
 - `docker/Dockerfile.nginx` — 前端 nginx 镜像（含 dist + `/api` 反代）
 - `docker/nginx.conf` — nginx 配置模板（SPA 回退 + gzip + `/api/` 反代）
-- `.gitlab-ci.yml` — GitLab CI：打 Git Tag 时构建镜像推送至私有 Nexus
+- `.gitlab-ci.yml` — GitLab CI：打 Git Tag 时构建镜像推送至私有 Nexus，并创建带部署资源的 GitLab Release

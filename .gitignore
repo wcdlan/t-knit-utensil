@@ -14,6 +14,8 @@ dist-ssr
 
 # Runtime database
 site.db
+# Docker Compose 部署运行时数据
+/data/
 
 # Editor directories and files
 .vscode/*

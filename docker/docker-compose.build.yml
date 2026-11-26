@@ -1,13 +1,13 @@
 # TKU — docker-compose 本地构建（build 方案）
 #
-# 与 docker-compose.yml（拉取镜像）的区别：本文件在本地构建镜像后启动。
-# 用法（docker 目录下，先回仓库根执行 pnpm build 产出 dist）：
+# 与仓库根 docker-compose.yml（拉取镜像）的区别：本文件在本地构建镜像后启动。
+# 用法（仓库根目录，先执行 pnpm build 产出 dist）：
 #   pnpm build
 #   docker compose -f docker/docker-compose.build.yml up -d --build
 # 访问：http://localhost:8080
 #
 # 构建产物镜像名：tku-api:local / tku-web:local（不入私有仓库）
-# 配置持久化：api 容器挂载 ./data 卷，DB_PATH=/app/data/site.db 指向该卷
+# 配置持久化：api 容器挂载仓库根 ./data 卷，DB_PATH=/app/data/site.db 指向该卷
 # 注意：Dockerfile.nginx 直接 COPY dist，故必须先 pnpm build
 
 services:
@@ -17,10 +17,18 @@ services:
       dockerfile: docker/Dockerfile
     image: tku-api:local
     environment:
-      - PORT=8080
-      - DB_PATH=/app/data/site.db
+      PORT: 8080
+      DB_PATH: /app/data/site.db
     volumes:
-      - ./data:/app/data
+      - ../data:/app/data
+    cap_add:
+      - NET_RAW
+    healthcheck:
+      test: [ 'CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/api/config' ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
 
   nginx:
@@ -29,7 +37,8 @@ services:
       dockerfile: docker/Dockerfile.nginx
     image: tku-web:local
     ports:
-      - "8080:80"
+      - '${TKU_PORT:-8080}:80'
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     restart: unless-stopped

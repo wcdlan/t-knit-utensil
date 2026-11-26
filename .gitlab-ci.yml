@@ -7,6 +7,7 @@ default:
 stages:
   - build
   - build-docker
+  - release
 
 variables:
   NEXUS: v4.nagioa.cn:35483
@@ -124,3 +125,120 @@ docker:
       done
 
       echo ">>> 完成"
+
+# ============================================================
+# Job 3: 发布 GitLab Release（说明 + 可下载资产链接）
+# ============================================================
+release:
+  tags:
+    - linux
+    - docker
+  stage: release
+  image: alpine:3.20
+  # 等前端包与镜像都成功后发布，避免半成品出现在 Releases
+  needs:
+    - job: build
+      artifacts: true
+    - job: docker
+
+  before_script:
+    - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
+    - apk add --no-cache curl jq
+
+  script:
+    - |
+      set -eu
+
+      VERSION="${CI_COMMIT_TAG#v}"
+      PKG="tku-${VERSION}.tgz"
+      PKG_SHA=$(sha256sum "${PKG}" | cut -d' ' -f1)
+      PKG_SIZE=$(du -h "${PKG}" | cut -f1)
+      ARTIFACT_URL="${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/${PKG}?job=build"
+      API_IMAGE="${NEXUS}/${IMAGE_NAME}:${CI_COMMIT_TAG}"
+      WEB_IMAGE="${NEXUS}/${IMAGE_NAME_WEB}:${CI_COMMIT_TAG}"
+
+      # 生成固定到当前 Release 的 compose（镜像默认标签 latest 替换为当前 Tag）
+      sed "s|:-latest}|:-${CI_COMMIT_TAG}}|g" docker-compose.yml > docker-compose.pinned.yml
+      mv docker-compose.pinned.yml docker-compose.yml
+      COMPOSE_URL="${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/docker-compose.yml?job=release"
+
+      # 生成 Release 说明（Markdown）
+      cat > release-notes.md <<EOF
+      ## TKU ${CI_COMMIT_TAG}
+
+      **${CI_COMMIT_TITLE}**
+
+      - 提交：${CI_COMMIT_SHORT_SHA}
+      - 构建时间：$(date -u '+%Y-%m-%d %H:%M UTC')
+      - 前端包：${PKG}（${PKG_SIZE}）
+      - SHA-256：${PKG_SHA}
+      - 流水线：${CI_PIPELINE_URL}
+
+      ### 容器镜像
+
+      - API：${API_IMAGE}
+      - 前端：${WEB_IMAGE}
+
+      ### 部署
+
+      1. 下载下方 docker-compose.yml（镜像版本已固定为 ${CI_COMMIT_TAG}）
+      2. 执行 docker login ${NEXUS}
+      3. 在与 docker-compose.yml 同级的目录执行 docker compose up -d
+      4. 访问 http://localhost:8080（端口可用 TKU_PORT 修改）
+
+      ### 下载资产
+
+      - 前端静态资源包：见下方 Assets，解压后为 dist 目录
+      - docker-compose.yml：见下方 Assets，直接用于 Docker Compose 部署
+      EOF
+
+      # 组装 Releases API 请求体（jq 负责转义说明中的特殊字符）
+      jq -n \
+        --arg name "TKU ${CI_COMMIT_TAG}" \
+        --arg tag "${CI_COMMIT_TAG}" \
+        --arg description "$(cat release-notes.md)" \
+        --arg link_name "前端静态资源包 ${PKG}" \
+        --arg link_url "${ARTIFACT_URL}" \
+        --arg link_path "/${PKG}" \
+        --arg compose_name "docker-compose.yml（固定 ${CI_COMMIT_TAG} 镜像版本）" \
+        --arg compose_url "${COMPOSE_URL}" \
+        '{
+          name: $name,
+          tag_name: $tag,
+          description: $description,
+          assets: {
+            links: [
+              {
+                name: $link_name,
+                url: $link_url,
+                direct_asset_path: $link_path,
+                link_type: "package"
+              },
+              {
+                name: $compose_name,
+                url: $compose_url,
+                direct_asset_path: "/docker-compose.yml",
+                link_type: "other"
+              }
+            ]
+          }
+        }' > release.json
+
+      echo ">>> 创建 GitLab Release ${CI_COMMIT_TAG}"
+      curl --fail --silent --show-error \
+        --request POST \
+        --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+        --header "Content-Type: application/json" \
+        --data @release.json \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases"
+
+      echo
+      echo ">>> Release 创建完成"
+
+  # 保留版本固定的 compose 与说明，供 Release 资产链接长期下载
+  artifacts:
+    paths:
+      - docker-compose.yml
+      - release-notes.md
+    expire_in: never
+

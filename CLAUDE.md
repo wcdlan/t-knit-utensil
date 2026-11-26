@@ -294,11 +294,13 @@ src/
 
 ### CI/CD 与 DevOps
 
-- **部署文件**：集中在 `docker/`（`Dockerfile`、`nginx.conf`）。CI 用 `docker build -f docker/Dockerfile .`（build context
-  为仓库根）
+- **部署文件**：镜像相关集中在 `docker/`（`Dockerfile`、`Dockerfile.nginx`、`nginx.conf`、`docker-compose.build.yml`），
+  生产编排为仓库根的 `docker-compose.yml`（`api` + `nginx`，镜像标签可用 `TKU_TAG` 覆盖，数据持久化到 `./data`）。
+  CI 用 `docker build -f docker/Dockerfile .`（build context 为仓库根）
 - **Dockerfile**：node:24-alpine 运行 `server/index.ts` API（端口 8080），并安装 `openssh-client`（SSH 工具）、
   `iputils`（PING 的 ICMP 探测）与 `traceroute`（路由追踪，需容器具备 NET_RAW 能力）；nginx 由外部 compose 编排
 - **nginx.conf**：compose 编排参考模板。SPA 回退（`try_files ... /index.html`），gzip 开启，`/api/` 反代到 API 服务（
   `proxy_pass http://api:8080`）
-- **GitLab CI**（`.gitlab-ci.yml`）：仅 Git Tag 触发，构建 dist 压缩包 + 多标签 Docker 镜像推送至私有 Nexus 仓库
+- **GitLab CI**（`.gitlab-ci.yml`）：仅 Git Tag 触发，构建 dist 压缩包 + 多标签 Docker 镜像推送至私有 Nexus 仓库，
+  并通过 Releases API 创建 GitLab Release（Markdown 说明 + 前端包与版本固定 `docker-compose.yml` 资产链接及永久下载路径）
 - 项目目前 **没有配置任何测试框架**

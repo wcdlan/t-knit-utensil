@@ -1,0 +1,56 @@
+# TKU — 生产部署编排（拉取 GitLab CI 构建的镜像）
+#
+# 镜像由 GitLab CI 在打 Tag 时推送至私有 Nexus：
+#   - entropycrop/t-knit-utensil       API 服务（Node + SQLite）
+#   - entropycrop/t-knit-utensil-web   前端 nginx（含 dist 与 /api 反代）
+#
+# 用法（仓库根目录）：
+#   docker login v4.nagioa.cn:35483
+#   docker compose up -d
+# 访问：http://localhost:8080（端口可用 TKU_PORT 修改）
+#
+# 版本：默认拉取 latest；指定发布版本用 TKU_TAG，例如：
+#   TKU_TAG=v1.2.3 docker compose up -d
+# GitLab Release 页附带的 docker-compose.yml 已默认固定到对应版本。
+#
+# 数据：SQLite 配置持久化在仓库根的 ./data 目录（DB_PATH=/app/data/site.db）
+
+name: tku
+
+services:
+  api:
+    image: ${TKU_REGISTRY:-v4.nagioa.cn:35483}/entropycrop/t-knit-utensil:${TKU_TAG:-latest}
+    environment:
+      PORT: 8080
+      DB_PATH: /app/data/site.db
+    volumes:
+      - ./data:/app/data
+    # PING / 路由追踪依赖原始套接字（Docker 默认已包含 NET_RAW，这里显式声明）
+    cap_add:
+      - NET_RAW
+    healthcheck:
+      test: [ 'CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/api/config' ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    restart: unless-stopped
+
+  nginx:
+    image: ${TKU_REGISTRY:-v4.nagioa.cn:35483}/entropycrop/t-knit-utensil-web:${TKU_TAG:-latest}
+    ports:
+      - '${TKU_PORT:-8080}:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    restart: unless-stopped
