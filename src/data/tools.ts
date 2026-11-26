@@ -226,7 +226,13 @@ export const toolGroups: ToolGroup[] = [
 		tools: [
 			{ id: 'regex', name: '正则测试', description: '正则表达式在线测试', icon: icons.magnify },
 			{ id: 'diff', name: '文本对比', description: '文本差异对比工具', icon: icons.chart },
-			{ id: 'word-count', name: '字数统计', description: '字符/单词/行数统计', icon: icons.ruler }
+			{ id: 'word-count', name: '字数统计', description: '字符/单词/行数统计', icon: icons.ruler },
+			{
+				id: 'tree',
+				name: '目录树生成器',
+				description: '可视化编辑目录结构，双向生成带注释的 tree 文本',
+				icon: icons.fileTree
+			}
 		]
 	},
 	{

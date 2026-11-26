@@ -40,6 +40,7 @@ const router = createRouter({
 				{ path: 'regex', component: () => import('@/view/tool/text/RegexView.vue') },
 				{ path: 'diff', component: () => import('@/view/tool/text/DiffView.vue') },
 				{ path: 'word-count', component: () => import('@/view/tool/text/WordCountView.vue') },
+				{ path: 'tree', component: () => import('@/view/tool/text/TreeView.vue') },
 				{ path: 'ssh-keygen', component: () => import('@/view/tool/ssh/SshKeyGenView.vue') },
 				{ path: 'ipv4', component: () => import('@/view/tool/network/Ipv4View.vue') },
 				{ path: 'ipv6', component: () => import('@/view/tool/network/Ipv6View.vue') },

@@ -38,6 +38,14 @@ export const icons = {
 	magnify: 'mdi:magnify',
 	chart: 'mdi:chart-bar',
 	ruler: 'mdi:ruler-square',
+	// 目录树
+	fileTree: 'mdi:file-tree-outline',
+	folder: 'mdi:folder-outline',
+	folderOpen: 'mdi:folder-open-outline',
+	folderPlus: 'mdi:folder-plus-outline',
+	filePlus: 'mdi:file-plus-outline',
+	chevronUp: 'mdi:chevron-up',
+	delete: 'mdi:delete-outline',
 	// AI 工具
 	robot: 'mdi:robot-outline',
 	testTube: 'mdi:test-tube',

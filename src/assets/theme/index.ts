@@ -34,8 +34,8 @@ export const themeOverrides = {
 		errorColorSuppl: '#f87171',
 
 		// ---- 字体排版 ----
-		fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif',
-		fontFamilyMono: '"JetBrains Mono", "Fira Code", "SF Mono", "Cascadia Code", Consolas, monospace',
+		fontFamily: '"Inter Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif',
+		fontFamilyMono: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
 		fontSize: '14px',
 		fontSizeSmall: '12px',
 		fontSizeLarge: '16px',
